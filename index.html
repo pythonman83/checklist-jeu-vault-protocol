@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault Protocol - Checklist de développement</title>
+    
+    <!-- Bootstrap 5.3.0 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        /* ========================================
+           VARIABLES CSS ET THÈME CYBERPUNK
+           ======================================== */
+        :root {
+            --bg-primary: #0a0f19;
+            --bg-secondary: #141a28;
+            --bg-panel: #1e2837;
+            --accent-cyan: #00ffc8;
+            --accent-pink: #ff3264;
+            --accent-blue: #64c8ff;
+            --text-primary: #dce6f0;
+            --text-secondary: #788898;
+            --border-color: #3c5064;
+            --success-color: #32ff64;
+            --warning-color: #ffc800;
+        }
+        
+        /* ========================================
+           STYLES GÉNÉRAUX
+           ======================================== */
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        /* Animation de fond animé avec grille */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, rgba(100, 200, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(100, 200, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ========================================
+           EN-TÊTE ET TITRE
+           ======================================== */
+        .header-section {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Effet de lueur animée */
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 200, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .header-subtitle {
+            color: var(--accent-pink);
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px rgba(255, 50, 100, 0.5);
+        }
+        
+        /* ========================================
+           BARRE DE PROGRESSION GLOBALE
+           ======================================== */
+        .progress-section {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.1);
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .progress-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+        
+        .progress-stats {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+        }
+        
+        .progress {
+            height: 35px;
+            background-color: var(--bg-secondary);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-blue) 50%, var(--accent-pink) 100%);
+            transition: width 0.5s ease, box-shadow 0.3s ease;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            animation: shimmer 2s infinite;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.6);
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        
+        /* ========================================
+           BOUTONS D'ACTION
+           ======================================== */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .btn-custom {
+            padding: 12px 25px;
+            font-weight: bold;
+            border: 2px solid;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-check-all {
+            background: linear-gradient(135deg, var(--success-color), #28a745);
+            border-color: var(--success-color);
+            color: var(--bg-primary);
+            box-shadow: 0 0 15px rgba(50, 255, 100, 0.4);
+        }
+        
+        .btn-check-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(50, 255, 100, 0.6);
+        }
+        
+        .btn-uncheck-all {
+            background: linear-gradient(135deg, var(--accent-pink), #ff1744);
+            border-color: var(--accent-pink);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 50, 100, 0.4);
+        }
+        
+        .btn-uncheck-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(255, 50, 100, 0.6);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, var(--warning-color), #ff9800);
+            border-color: var(--warning-color);
+            color: var(--bg-primary);
+            box-shadow: 0 0 15px rgba(255, 200, 0, 0.4);
+        }
+        
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(255, 200, 0, 0.6);
+        }
+        
+        /* ========================================
+           SECTIONS DE CHECKLIST
+           ======================================== */
+        .checklist-section {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .checklist-section:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 5px 30px rgba(0, 255, 200, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .section-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin: 0;
+        }
+        
+        .section-progress {
+            margin-left: auto;
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+        
+        /* ========================================
+           ITEMS DE CHECKLIST
+           ======================================== */
+        .checklist-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .checklist-item:hover {
+            background: rgba(100, 200, 255, 0.05);
+            border-color: var(--accent-cyan);
+            transform: translateX(5px);
+        }
+        
+        .checklist-item.checked {
+            background: rgba(50, 255, 100, 0.05);
+            border-color: var(--success-color);
+        }
+        
+        .checklist-item.checked .item-text {
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+        
+        /* Checkbox personnalisée */
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 6px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: var(--bg-primary);
+        }
+        
+        .checklist-item:hover .custom-checkbox {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+        }
+        
+        .checklist-item.checked .custom-checkbox {
+            background: linear-gradient(135deg, var(--success-color), #28a745);
+            border-color: var(--success-color);
+            box-shadow: 0 0 15px rgba(50, 255, 100, 0.6);
+        }
+        
+        .custom-checkbox i {
+            color: white;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .checklist-item.checked .custom-checkbox i {
+            display: block;
+            animation: checkmark 0.3s ease;
+        }
+        
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .item-content {
+            flex: 1;
+        }
+        
+        .item-text {
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+        
+        .item-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        /* Badge de priorité */
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+        
+        .priority-high {
+            background: rgba(255, 50, 100, 0.2);
+            color: var(--accent-pink);
+            border: 1px solid var(--accent-pink);
+        }
+        
+        .priority-medium {
+            background: rgba(255, 200, 0, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+        
+        .priority-low {
+            background: rgba(100, 200, 255, 0.2);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+        
+        /* ========================================
+           FOOTER
+           ======================================== */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            color: var(--text-secondary);
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: var(--accent-pink);
+            text-shadow: 0 0 10px rgba(255, 50, 100, 0.5);
+        }
+        
+        /* ========================================
+           ANIMATIONS ET EFFETS
+           ======================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .checklist-section {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Animation au scroll */
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .header-subtitle { font-size: 1rem; }
+            .section-title { font-size: 1.2rem; }
+            .action-buttons { flex-direction: column; }
+            .btn-custom { width: 100%; }
+            .progress-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+        
+        /* ========================================
+           SCROLLBAR PERSONNALISÉE
+           ======================================== */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--accent-pink), var(--accent-cyan));
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <div class="header-section">
+            <div class="header-content text-center">
+                <h1><i class="bi bi-shield-lock-fill"></i> VAULT PROTOCOL</h1>
+                <p class="header-subtitle">Checklist de Développement - Escape Room Game Python 3.7.8</p>
+                <p class="text-white mt-3">
+                    <i class="bi bi-calendar3"></i> Créé pour MODE 83 - Formation Concepteur designer UI/UX option jeux vidéos
+                </p>
+            </div>
+        </div>
+        
+        <!-- BARRE DE PROGRESSION GLOBALE -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <div class="progress-title">
+                    <i class="bi bi-graph-up-arrow"></i> Progression Globale
+                </div>
+                <div class="progress-stats">
+                    <span id="checkedCount">0</span> / <span id="totalCount">0</span> tâches
+                </div>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" role="progressbar" id="globalProgress" style="width: 0%">
+                    0%
+                </div>
+            </div>
+        </div>
+        
+        <!-- BOUTONS D'ACTION -->
+        <div class="action-buttons">
+            <button class="btn btn-custom btn-check-all" onclick="checkAll()">
+                <i class="bi bi-check-all"></i> Tout Cocher
+            </button>
+            <button class="btn btn-custom btn-uncheck-all" onclick="uncheckAll()">
+                <i class="bi bi-x-circle"></i> Tout Décocher
+            </button>
+            <button class="btn btn-custom btn-reset" onclick="resetProgress()">
+                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+            </button>
+        </div>
+        
+        <!-- SECTION 1: CONFIGURATION INITIALE -->
+        <div class="checklist-section" data-section="init">
+            <div class="section-header">
+                <i class="bi bi-gear-fill section-icon"></i>
+                <h2 class="section-title">1. Configuration Initiale</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Installer Python 3.7.8 <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Télécharger et installer Python 3.7.8 depuis python.org</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Installer Pygame <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">pip install pygame</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer le fichier principal vault_protocol.py</div>
+                    <div class="item-description">Fichier principal du jeu avec l'en-tête et imports</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Importer les modules nécessaires</div>
+                    <div class="item-description">pygame, sys, random, time, math, json, typing, dataclasses, enum</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Initialiser Pygame et le mixer audio</div>
+                    <div class="item-description">pygame.init() et pygame.mixer.init()</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Définir les constantes d'affichage</div>
+                    <div class="item-description">SCREEN_WIDTH = 1280, SCREEN_HEIGHT = 720, FPS = 60</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="init-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer le dictionnaire COLORS</div>
+                    <div class="item-description">Définir toutes les couleurs du thème cyberpunk (background, primary, secondary, accent, etc.)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 2: CLASSES UTILITAIRES -->
+        <div class="checklist-section" data-section="classes">
+            <div class="section-header">
+                <i class="bi bi-code-square section-icon"></i>
+                <h2 class="section-title">2. Classes Utilitaires et Enums</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="class-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer l'Enum GameState <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">MENU, PLAYING, PAUSED, PUZZLE, INVENTORY, ACHIEVEMENT, WIN, LOSE</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="class-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer la dataclass Achievement <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">id, name, description, icon, unlocked, unlock_time</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="class-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer la dataclass InventoryItem <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">id, name, description, icon, usable, quantity</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="class-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer la dataclass InteractiveObject <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">id, name, rect, description, puzzle_id, requires_item, gives_item, is_solved, is_locked, hint, animation_frame</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 3: GESTIONNAIRE DE SONS -->
+        <div class="checklist-section" data-section="sound">
+            <div class="section-header">
+                <i class="bi bi-music-note-beamed section-icon"></i>
+                <h2 class="section-title">3. Gestionnaire de Sons (SoundManager)</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer la classe SoundManager</div>
+                    <div class="item-description">Gestionnaire avec enabled, volume, sounds dict</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _generate_sounds()</div>
+                    <div class="item-description">Méthode principale qui appelle tous les générateurs de sons</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_beep(frequency, duration)</div>
+                    <div class="item-description">Génère un bip simple avec enveloppe ADSR</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_success_sound()</div>
+                    <div class="item-description">3 notes ascendantes (Do, Mi, Sol)</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_error_sound()</div>
+                    <div class="item-description">Buzz grave descendant</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_pickup_sound()</div>
+                    <div class="item-description">Son de collecte d'objet</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_puzzle_solved_sound()</div>
+                    <div class="item-description">Fanfare de victoire</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_unlock_sound()</div>
+                    <div class="item-description">Son de déverrouillage</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_warning_sound()</div>
+                    <div class="item-description">Son d'alerte</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_achievement_sound()</div>
+                    <div class="item-description">Son pour déblocage d'achievement</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-11">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_door_sound()</div>
+                    <div class="item-description">Son de porte qui s'ouvre</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-12">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter play(sound_name)</div>
+                    <div class="item-description">Méthode pour jouer un son si enabled</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="sound-13">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter toggle() et set_volume()</div>
+                    <div class="item-description">Méthodes pour activer/désactiver et ajuster le volume</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 4: SYSTÈME DE PARTICULES -->
+        <div class="checklist-section" data-section="particles">
+            <div class="section-header">
+                <i class="bi bi-stars section-icon"></i>
+                <h2 class="section-title">4. Système de Particules</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="particle-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer la dataclass Particle</div>
+                    <div class="item-description">x, y, vx, vy, color, size, lifetime, alpha</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="particle-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter create_particles(x, y, count, color)</div>
+                    <div class="item-description">Génère des particules à une position donnée</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="particle-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _update_particles()</div>
+                    <div class="item-description">Met à jour position, vélocité et durée de vie</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="particle-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _draw_particles()</div>
+                    <div class="item-description">Dessine toutes les particules actives avec alpha</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 5: CLASSE PRINCIPALE VaultProtocol -->
+        <div class="checklist-section" data-section="main">
+            <div class="section-header">
+                <i class="bi bi-cpu section-icon"></i>
+                <h2 class="section-title">5. Classe Principale VaultProtocol</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer __init__() avec tous les attributs <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">screen, clock, font, sound, state, rooms, inventory, achievements, etc.</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Initialiser pygame.display et créer la fenêtre</div>
+                    <div class="item-description">1280x720, titre "Vault Protocol"</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Charger les polices (pygame.font)</div>
+                    <div class="item-description">Différentes tailles pour titre, texte, petit texte</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Initialiser le SoundManager</div>
+                    <div class="item-description">self.sound = SoundManager()</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Initialiser les variables de jeu</div>
+                    <div class="item-description">time_limit, time_remaining, current_room, inventory, stats</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="main-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Initialiser les listes (particles, messages)</div>
+                    <div class="item-description">Système de messages temporaires et particules</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 6: SYSTÈME D'ACHIEVEMENTS -->
+        <div class="checklist-section" data-section="achievements">
+            <div class="section-header">
+                <i class="bi bi-trophy-fill section-icon"></i>
+                <h2 class="section-title">6. Système d'Achievements</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _create_achievements()</div>
+                    <div class="item-description">Créer tous les achievements du jeu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Achievement "First Steps"</div>
+                    <div class="item-description">Résoudre le premier puzzle</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Achievement "Puzzle Master"</div>
+                    <div class="item-description">Résoudre tous les puzzles</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Achievement "Speed Runner"</div>
+                    <div class="item-description">Finir en moins de 10 minutes</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Achievement "No Help Needed"</div>
+                    <div class="item-description">Finir sans utiliser d'indices</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Achievement "Escapist"</div>
+                    <div class="item-description">S'échapper du laboratoire</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter unlock_achievement(achievement_id)</div>
+                    <div class="item-description">Débloque un achievement et affiche notification</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _check_achievements()</div>
+                    <div class="item-description">Vérifie et débloque les achievements après chaque action</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_achievement_notification()</div>
+                    <div class="item-description">Affiche une notification quand un achievement est débloqué</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="achiev-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_achievements_screen()</div>
+                    <div class="item-description">Écran complet affichant tous les achievements</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 7: SYSTÈME DE SALLES -->
+        <div class="checklist-section" data-section="rooms">
+            <div class="section-header">
+                <i class="bi bi-door-open-fill section-icon"></i>
+                <h2 class="section-title">7. Système de Salles</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _create_rooms() <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Retourne une liste de dictionnaires avec name, description, objects</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer Room 0: Laboratory Entry</div>
+                    <div class="item-description">Salle de départ avec ordinateur, tableau et casier</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer Room 1: Control Room</div>
+                    <div class="item-description">Salle avec terminal de contrôle et puzzles logiques</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer Room 2: Security Vault</div>
+                    <div class="item-description">Salle sécurisée avec coffre-fort et porte de sortie</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer tous les InteractiveObject pour chaque salle</div>
+                    <div class="item-description">Définir rect, description, puzzle_id, requires_item, gives_item, hints</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="room-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _change_room(direction)</div>
+                    <div class="item-description">Change de salle (previous/next) avec vérifications</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 8: SYSTÈME D'INVENTAIRE -->
+        <div class="checklist-section" data-section="inventory">
+            <div class="section-header">
+                <i class="bi bi-bag-fill section-icon"></i>
+                <h2 class="section-title">8. Système d'Inventaire</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _create_items()</div>
+                    <div class="item-description">Dictionnaire de tous les items disponibles dans le jeu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer les items: access_card, key_red, key_blue</div>
+                    <div class="item-description">Items principaux avec descriptions</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer les items: usb_drive, master_key</div>
+                    <div class="item-description">Items spéciaux</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _give_item(item_id)</div>
+                    <div class="item-description">Ajoute un item à l'inventaire avec son/particules</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter _use_item(item, object)</div>
+                    <div class="item-description">Utilise un item sur un objet et vérifie compatibilité</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_inventory()</div>
+                    <div class="item-description">Affiche l'écran d'inventaire avec grille d'items</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="inv-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer la sélection d'item (selected_item)</div>
+                    <div class="item-description">Surligner l'item sélectionné pour utilisation</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 9: PUZZLES -->
+        <div class="checklist-section" data-section="puzzles">
+            <div class="section-header">
+                <i class="bi bi-puzzle-fill section-icon"></i>
+                <h2 class="section-title">9. Système de Puzzles</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _init_puzzle(puzzle_id) <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Initialise les données spécifiques à chaque puzzle</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _update_puzzle(puzzle_id, action, data) <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Met à jour l'état d'un puzzle et vérifie solution</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Puzzle 1: Code Decoder</div>
+                    <div class="item-description">4 chiffres à deviner avec indices chaud/froid</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Puzzle 2: Sequence Memory</div>
+                    <div class="item-description">Mémoriser et reproduire une séquence de 5 couleurs</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Puzzle 3: Logic Gates</div>
+                    <div class="item-description">Résoudre un circuit logique avec 4 toggles</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Puzzle 4: Simon Says</div>
+                    <div class="item-description">Répéter une séquence qui s'allonge progressivement</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Puzzle 5: Password Crack</div>
+                    <div class="item-description">Deviner un mot de passe avec indices</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_puzzle_screen()</div>
+                    <div class="item-description">Dessine l'écran de puzzle selon le type actuel</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_code_decoder()</div>
+                    <div class="item-description">Interface du puzzle de code avec 4 digits</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_sequence_memory()</div>
+                    <div class="item-description">Interface avec 5 boutons colorés</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-11">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_logic_gates()</div>
+                    <div class="item-description">Interface du circuit logique avec toggles</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-12">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_simon_says()</div>
+                    <div class="item-description">Interface avec 4 boutons colorés</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="puzzle-13">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_password_crack()</div>
+                    <div class="item-description">Interface de saisie de mot de passe</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 10: INTERFACE GRAPHIQUE -->
+        <div class="checklist-section" data-section="gui">
+            <div class="section-header">
+                <i class="bi bi-window-desktop section-icon"></i>
+                <h2 class="section-title">10. Interface Graphique (GUI)</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _draw_menu() <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Menu principal avec logo, boutons Play/Achievements/Quit</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_background()</div>
+                    <div class="item-description">Fond animé avec grille cyberpunk</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_room()</div>
+                    <div class="item-description">Affiche la salle actuelle avec objets interactifs</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_hud()</div>
+                    <div class="item-description">HUD avec timer, nom de salle, compteur d'objets</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_pause_menu()</div>
+                    <div class="item-description">Menu pause avec options Resume/Restart/Quit</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_win_screen()</div>
+                    <div class="item-description">Écran de victoire avec stats et particules</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _draw_lose_screen()</div>
+                    <div class="item-description">Écran de défaite avec message et boutons</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer draw_text() utilitaire</div>
+                    <div class="item-description">Fonction helper pour dessiner du texte centré/aligné</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer draw_panel() utilitaire</div>
+                    <div class="item-description">Dessine des panneaux avec bordures et ombres</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer draw_button() utilitaire</div>
+                    <div class="item-description">Dessine des boutons interactifs avec hover</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-11">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Implémenter effets de hover sur objets</div>
+                    <div class="item-description">Surbrillance quand souris survole un objet interactif</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="gui-12">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer système de messages temporaires</div>
+                    <div class="item-description">show_message(text, duration) avec fade in/out</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 11: GESTION DES ÉVÉNEMENTS -->
+        <div class="checklist-section" data-section="events">
+            <div class="section-header">
+                <i class="bi bi-controller section-icon"></i>
+                <h2 class="section-title">11. Gestion des Événements</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _handle_events() principal <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Boucle pygame.event.get() et dispatch selon state</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer pygame.QUIT</div>
+                    <div class="item-description">Fermeture de la fenêtre</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer KEYDOWN ESC</div>
+                    <div class="item-description">Pause/retour selon l'état actuel</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer KEYDOWN TAB</div>
+                    <div class="item-description">Ouvrir/fermer l'inventaire</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer KEYDOWN flèches (LEFT/RIGHT)</div>
+                    <div class="item-description">Navigation entre salles</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer MOUSEBUTTONDOWN</div>
+                    <div class="item-description">Dispatch clics selon l'état du jeu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_menu_click(pos)</div>
+                    <div class="item-description">Gestion des clics dans le menu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_playing_click(pos)</div>
+                    <div class="item-description">Gestion des clics sur objets en jeu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_pause_click(pos)</div>
+                    <div class="item-description">Gestion des clics dans le menu pause</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_inventory_click(pos)</div>
+                    <div class="item-description">Gestion des clics dans l'inventaire</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-11">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_puzzle_click(pos)</div>
+                    <div class="item-description">Dispatch selon le type de puzzle</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-12">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_code_decoder_click(pos)</div>
+                    <div class="item-description">Gestion spécifique puzzle code</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-13">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_sequence_memory_click(pos)</div>
+                    <div class="item-description">Gestion spécifique puzzle memory</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="event-14">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _handle_logic_gates_click(pos)</div>
+                    <div class="item-description">Gestion spécifique puzzle logic gates</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 12: BOUCLE PRINCIPALE -->
+        <div class="checklist-section" data-section="mainloop">
+            <div class="section-header">
+                <i class="bi bi-arrow-repeat section-icon"></i>
+                <h2 class="section-title">12. Boucle Principale et Update</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _update() <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Met à jour la logique du jeu à chaque frame</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Mettre à jour animation_tick</div>
+                    <div class="item-description">Compteur global pour animations</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Mettre à jour particules dans _update()</div>
+                    <div class="item-description">Appel à _update_particles()</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Mettre à jour chronomètre</div>
+                    <div class="item-description">time_remaining décompte si state == PLAYING</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Vérifier fin du temps (Game Over)</div>
+                    <div class="item-description">Si time_remaining <= 0, state = LOSE</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Mettre à jour puzzles animés</div>
+                    <div class="item-description">Ex: séquence Simon Says, Memory</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer _draw() <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Dessine tous les éléments selon l'état</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Dispatch _draw() selon GameState</div>
+                    <div class="item-description">MENU, PLAYING, PAUSED, PUZZLE, INVENTORY, WIN, LOSE</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-9">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Dessiner particules au-dessus de tout</div>
+                    <div class="item-description">Appel _draw_particles() à la fin</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-10">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Appeler pygame.display.flip()</div>
+                    <div class="item-description">Rafraîchir l'écran</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-11">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer run() <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Boucle principale: while self.running</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-12">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Limiter FPS avec clock.tick(FPS)</div>
+                    <div class="item-description">60 FPS</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="loop-13">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Gérer la fermeture propre</div>
+                    <div class="item-description">pygame.quit() et sys.exit()</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 13: ACTIONS DU JEU -->
+        <div class="checklist-section" data-section="actions">
+            <div class="section-header">
+                <i class="bi bi-lightning-fill section-icon"></i>
+                <h2 class="section-title">13. Actions et Logique de Jeu</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _start_game()</div>
+                    <div class="item-description">Démarre une nouvelle partie</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _restart_game()</div>
+                    <div class="item-description">Réinitialise toutes les variables du jeu</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _show_achievements()</div>
+                    <div class="item-description">Affiche l'écran des achievements</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _show_hint()</div>
+                    <div class="item-description">Affiche un indice aléatoire de la salle</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _quit_game()</div>
+                    <div class="item-description">self.running = False</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer _interact_with_object(obj)</div>
+                    <div class="item-description">Logique d'interaction avec objets (puzzles, items, verrouillage)</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="action-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Vérifier conditions de victoire</div>
+                    <div class="item-description">Porte de sortie + master_key = WIN</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 14: OPTIMISATION ET POLISH -->
+        <div class="checklist-section" data-section="polish">
+            <div class="section-header">
+                <i class="bi bi-star-fill section-icon"></i>
+                <h2 class="section-title">14. Optimisation et Polish</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Ajouter des animations de transition</div>
+                    <div class="item-description">Fade in/out entre écrans</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Ajouter effets de glow sur éléments importants</div>
+                    <div class="item-description">Objets interactifs, boutons, timer</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Optimiser le rendu (surfaces, blit)</div>
+                    <div class="item-description">Utiliser convert() sur surfaces statiques</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Ajouter feedback visuel sur interactions</div>
+                    <div class="item-description">Particules, shake, flash</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Tester tous les puzzles</div>
+                    <div class="item-description">Vérifier solutions et feedback</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Balancer la difficulté des puzzles</div>
+                    <div class="item-description">Ajuster complexité et indices</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="polish-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Ajouter des easter eggs</div>
+                    <div class="item-description">Messages cachés, références</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION 15: POINT D'ENTRÉE -->
+        <div class="checklist-section" data-section="entry">
+            <div class="section-header">
+                <i class="bi bi-play-circle-fill section-icon"></i>
+                <h2 class="section-title">15. Point d'Entrée et Finalisation</h2>
+                <span class="section-progress">
+                    <span class="section-checked">0</span>/<span class="section-total">0</span>
+                </span>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-1">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Créer if __name__ == "__main__": <span class="priority-badge priority-high">CRITIQUE</span>
+                    </div>
+                    <div class="item-description">Point d'entrée du programme</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-2">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Instancier VaultProtocol()</div>
+                    <div class="item-description">game = VaultProtocol()</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-3">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Appeler game.run()</div>
+                    <div class="item-description">Lance la boucle principale</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-4">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Tester le jeu complètement</div>
+                    <div class="item-description">Jouer de bout en bout, tester tous les scénarios</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-5">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Corriger les bugs</div>
+                    <div class="item-description">Debug et correction des problèmes trouvés</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-6">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Ajouter des commentaires complets</div>
+                    <div class="item-description">Documenter le code pour faciliter la maintenance</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-7">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">Créer un README.md</div>
+                    <div class="item-description">Documentation d'installation et utilisation</div>
+                </div>
+            </div>
+            
+            <div class="checklist-item" onclick="toggleItem(this)" data-id="entry-8">
+                <div class="custom-checkbox"><i class="bi bi-check"></i></div>
+                <div class="item-content">
+                    <div class="item-text">
+                        Célébrer ! 🎉 <span class="priority-badge priority-low">IMPORTANT</span>
+                    </div>
+                    <div class="item-description">Le jeu Vault Protocol est terminé !</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>
+                <i class="bi bi-code-slash"></i> 
+                Checklist créée pour la formation <strong>Concepteur designer UI/UX option jeux vidéoo</strong> - MODE 83
+            </p>
+            <p class="mt-2">
+                <i class="bi bi-github"></i> 
+                Projet: <strong>Vault Protocol</strong> | Python 3.7.8 + Pygame
+            </p>
+            <p class="mt-2 text-muted">
+                Bon courage pour le développement ! 💪
+            </p>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5.3.0 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // =====================================================================
+        // GESTION DU LOCALSTORAGE POUR SAUVEGARDER LA PROGRESSION
+        // =====================================================================
+        
+        const STORAGE_KEY = 'vault_protocol_checklist';
+        
+        /**
+         * Charge l'état des checkboxes depuis le localStorage
+         */
+        function loadProgress() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const checkedItems = JSON.parse(saved);
+                    checkedItems.forEach(id => {
+                        const item = document.querySelector(`[data-id="${id}"]`);
+                        if (item) {
+                            item.classList.add('checked');
+                        }
+                    });
+                } catch (e) {
+                    console.error('Erreur lors du chargement:', e);
+                }
+            }
+        }
+        
+        /**
+         * Sauvegarde l'état des checkboxes dans le localStorage
+         */
+        function saveProgress() {
+            const checkedItems = [];
+            document.querySelectorAll('.checklist-item.checked').forEach(item => {
+                checkedItems.push(item.getAttribute('data-id'));
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedItems));
+        }
+        
+        // =====================================================================
+        // GESTION DES ITEMS DE CHECKLIST
+        // =====================================================================
+        
+        /**
+         * Toggle l'état d'un item de checklist
+         */
+        function toggleItem(element) {
+            element.classList.toggle('checked');
+            saveProgress();
+            updateProgress();
+            
+            // Effet sonore (optionnel - décommentez pour activer)
+            // playClickSound();
+        }
+        
+        // =====================================================================
+        // MISE À JOUR DE LA PROGRESSION
+        // =====================================================================
+        
+        /**
+         * Met à jour la barre de progression globale et les compteurs de sections
+         */
+        function updateProgress() {
+            // Progression globale
+            const allItems = document.querySelectorAll('.checklist-item');
+            const checkedItems = document.querySelectorAll('.checklist-item.checked');
+            const totalCount = allItems.length;
+            const checkedCount = checkedItems.length;
+            const percentage = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
+            
+            // Mettre à jour l'affichage
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('checkedCount').textContent = checkedCount;
+            document.getElementById('globalProgress').style.width = percentage + '%';
+            document.getElementById('globalProgress').textContent = percentage + '%';
+            
+            // Progression par section
+            document.querySelectorAll('.checklist-section').forEach(section => {
+                const sectionItems = section.querySelectorAll('.checklist-item');
+                const sectionChecked = section.querySelectorAll('.checklist-item.checked');
+                const sectionTotal = sectionItems.length;
+                const sectionCount = sectionChecked.length;
+                
+                const checkedSpan = section.querySelector('.section-checked');
+                const totalSpan = section.querySelector('.section-total');
+                
+                if (checkedSpan && totalSpan) {
+                    checkedSpan.textContent = sectionCount;
+                    totalSpan.textContent = sectionTotal;
+                }
+            });
+        }
+        
+        // =====================================================================
+        // ACTIONS GLOBALES
+        // =====================================================================
+        
+        /**
+         * Coche tous les items
+         */
+        function checkAll() {
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                item.classList.add('checked');
+            });
+            saveProgress();
+            updateProgress();
+        }
+        
+        /**
+         * Décoche tous les items
+         */
+        function uncheckAll() {
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                item.classList.remove('checked');
+            });
+            saveProgress();
+            updateProgress();
+        }
+        
+        /**
+         * Réinitialise complètement la progression
+         */
+        function resetProgress() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser toute la progression ?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                uncheckAll();
+            }
+        }
+        
+        // =====================================================================
+        // EFFETS SONORES (OPTIONNEL)
+        // =====================================================================
+        
+        /**
+         * Joue un son de clic (nécessite Web Audio API)
+         * Note: Fonction désactivée par défaut pour éviter les sons intrusifs
+         */
+        function playClickSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Silently fail si Web Audio API n'est pas supporté
+            }
+        }
+        
+        // =====================================================================
+        // INITIALISATION AU CHARGEMENT DE LA PAGE
+        // =====================================================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎮 Vault Protocol Checklist - Chargée');
+            
+            // Charger la progression sauvegardée
+            loadProgress();
+            
+            // Mettre à jour les compteurs
+            updateProgress();
+            
+            // Smooth scroll pour les ancres
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            console.log('✅ Checklist prête !');
+        });
+        
+        // =====================================================================
+        // RACCOURCIS CLAVIER (OPTIONNEL)
+        // =====================================================================
+        
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+A : Tout cocher
+            if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                checkAll();
+            }
+            // Ctrl+D : Tout décocher
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                uncheckAll();
+            }
+            // Ctrl+R : Réinitialiser (nécessite confirmation)
+            if (e.ctrlKey && e.key === 'r') {
+                e.preventDefault();
+                resetProgress();
+            }
+        });
+    </script>
+</body>
+</html>
